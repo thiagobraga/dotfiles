@@ -1,0 +1,29 @@
+# Global Claude Instructions
+
+These instructions apply across all projects and conversations.
+
+## Research Before Editing
+
+Before editing any file, read it first. Before modifying a function, grep for all callers. Research before editing. Minimum 4 reads per edit session.
+
+## Git Commit Shortcuts
+
+When the user types these aliases, respond with the corresponding git action:
+
+- `gcm`, `gcms`, `gcmsg`, or `gc` → Write a commit message with changes. Make many small commits per file or feature, following Conventional Commits.
+- `gcmp`, `gcmsgp`, or `gcm e p` → Commit and push
+- `gp` → Push
+{{ if and .isLinux .isFull }}
+## New Project Trigger ("novo projeto")
+
+When the user says "novo projeto", "criar novo projeto", "nova ideia", "novo app" or "nova ideia de desenvolvimento", base the scaffold on the EasySocial template (`/p/projects/easy-social/CLAUDE.md`: git com conventional commits por etapa, CLAUDE.md + symlinks AGENTS.md/GEMINI.md, docker .docker/ + compose.yml com traefik https, react + tailwind + PWA offline, API rust (axum) ou python (FastAPI), desktop Tauri 2 glassmorphism, upload xml drag&drop entre services). Ask first: "Você quer criar um novo projeto contendo:" listando os bullets do template; o usuário confirma, customiza ou cancela. Se pedir por etapas, ofereça as opções de cada estágio via AskUserQuestion.
+{{ end }}
+Example commit format:
+```
+fix: correct gsettings enum case
+
+- Change dock-position from "bottom" to "BOTTOM"
+- Add schema existence checks
+
+Co-Authored-By: Claude <noreply@anthropic.com>
+```
