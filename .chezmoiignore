@@ -5,10 +5,12 @@ Documents/**
 {{ end }}
 
 .oh-my-zsh/cache/**
-**/*.zwc
-README.md
 .editorconfig
 .gitattributes
+**/*.zwc
 CLAUDE.md
-tests
+AGENTS.md
+GEMINI.md
 Makefile
+README.md
+tests
