@@ -1,6 +1,7 @@
 {
   "env": {
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_SCROLL_SPEED": "3",
     "FFMPEG_CPU_PRIORITY": "18",
     "WHISPER_CPU_PRIORITY": "18"
   },
