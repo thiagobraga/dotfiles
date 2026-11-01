@@ -4,7 +4,49 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a [chezmoi](https://www.chezmoi.io/)-managed dotfiles repository for Ubuntu (Noble 24.04), supporting both native Linux and WSL environments. It automates the setup of a full development workstation including shell configuration, runtime management, Docker containers, and self-hosted services.
+This is a [chezmoi](https://www.chezmoi.io/)-managed dotfiles repository for Ubuntu (Noble 24.04), supporting both native Linux and WSL environments. It automates the setup of a full development workstation including shell configuration, runtime management, Docker containers, and self-hosted services. Every change is validated by a Docker-based test suite (`tests/`, see "Testing & TDD" below).
+
+## Testing & TDD (mandatory)
+
+Every new feature, script, or behavior change **must ship with tests in the same
+commit**. This is TDD: write the failing check first, then make it pass. No
+feature is "done" until `make test` is green.
+
+Rules:
+
+1. **Tests run in Linux containers.** The host needs only `docker` + `make` —
+   never install or rely on host tooling (shellcheck, bats, pwsh, chezmoi).
+   Run everything through the Makefile targets below.
+2. **`make test` must pass before every commit/push.** Do not commit red, do
+   not "fix" a failing test by weakening it; fix the code or the test bug.
+3. **New `run_before_*`/`run_after_*` script** → update in the same change:
+   - put the guard first with a trailing `-}}` and the `#!/bin/bash` inside it,
+     so non-matching environments render to whitespace only and chezmoi skips
+     the script entirely (see `tests/README.md`)
+   - `tests/render/run.sh` (`renders_nonempty()` expectation table)
+   - `tests/mocks/` (mock any new external command; see `tests/mocks/README.md`)
+   - `tests/integration/run.sh` (plan + behavior assertions per environment)
+4. **New Windows/PowerShell logic** → keep it in functions that can be
+   dot-sourced and add Pester tests in `tests/windows/tests/` (pattern:
+   `Install-WingetApps` in `run_onchange_70-windows.ps1.tmpl`). The script's
+   main body must stay behind `if ($MyInvocation.InvocationName -ne '.')`.
+5. **Full architecture and how-to-add-a-test walkthrough**: `tests/README.md`.
+   Real-Windows (VM) testing: `tests/windows/README.md`.
+
+Commands:
+
+```bash
+make test            # default suite: render + lint + unit + mocked integration + windows-fast
+make test-fast       # static checks only (render matrix, shellcheck, bats)
+make render          # template matrix (8 environments) + bash -n / zsh -n
+make lint            # shellcheck (severity=warning)
+make unit            # bats tests for .helpers/utils.sh
+make test-linux      # mocked end-to-end apply, 5 environments + idempotency
+make test-linux-full # opt-in: real apt/network bootstrap on clean Ubuntu
+make test-windows-fast # PSScriptAnalyzer + Pester (container)
+make windows-vm-up   # one-time local Windows 11 VM for real Windows testing
+```
+
 
 ## Common Commands
 
@@ -120,9 +162,22 @@ Template files should use the configured variables:
 - `dot_AGENTS.md.tmpl` - Instructions for AI agents working in this repo
 - `private_dot_config/` - Application configs (bat, nvim, terminator)
 
+- `dot_claude/` - Claude Code config installed to `~/.claude/`: `settings.json`, `executable_statusline.sh`, and `CLAUDE.md.tmpl` (the **global** instructions, rendered per machine)
+  - `symlink_AGENTS.md` / `symlink_GEMINI.md` create `~/.claude/AGENTS.md` and `GEMINI.md` as symlinks to `CLAUDE.md`
+
+### CLAUDE.md files: project vs. global
+
+- **This file (`/CLAUDE.md`) is project instructions.** It is listed in `.chezmoiignore` and never installed. `AGENTS.md` and `GEMINI.md` at the repo root are symlinks to it (also ignored). Edit only `CLAUDE.md`; never replace the symlinks.
+- **`dot_claude/CLAUDE.md.tmpl` is the global file** installed to `~/.claude/CLAUDE.md` on every machine. Edit it in the source, not in `~`. The "novo projeto" section is rendered only when `and .isLinux .isFull`, because it references `/p/projects/easy-social`.
+
+### Feature Flags
+
+- `isDisabled` (default `true`) gates the AI (`50-ai-related`) and self-hosting (`60-self-hosting`) scripts, together with `isLinux` and `isFull`. Override with `CHEZMOI_DISABLED=false`.
+- After changing `.chezmoi.toml.tmpl`, run `chezmoi init` to regenerate `~/.config/chezmoi/chezmoi.toml`; chezmoi warns "config file template has changed" until you do.
+
 ### Git Configuration
 
-`.chezmoi.toml.tmpl` has `autoCommit = true` and `autoPush = true`. Changes are automatically committed when applying.
+`.chezmoi.toml.tmpl` has `autoCommit = true` and `autoPush = true`, and `sourceDir` is `/p/projects/dotfiles`. `chezmoi add`/`edit` therefore commits **and pushes** on its own. Prefer editing files in the repo directly and committing by hand when the working tree has unrelated changes.
 
 ## Modifying Scripts
 
@@ -134,10 +189,4 @@ When adding new setup steps:
 4. Use the `run` function for command execution
 5. Wrap OS-specific logic in template conditionals: `{{ if .isUbuntu }}...{{ end }}`
 6. For commands needing `isFull` context, check: `{{ if and .isLinux .isFull }}`
-
-## Shortcuts
-
-- Some aliases I would like to trigger git commit (and push):
-  - `gcm`, `gcms`, `gcmsg`, or `gc` -> commit with message
-  - `gcmp`, `gcmsgp`, or `gcm e p` -> commit and push
-  - `gp` -> push
+7. **Write tests first (TDD), then make `make test` pass** — see "Testing & TDD" above and `tests/README.md`
