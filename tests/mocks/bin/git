@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Mock git: log; emulate clone/pull; delegate other subcommands to real git.
+printf '%s %s\n' "git" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+cmd="$1"
+[ "$1" = "-C" ] && cmd="${3:-}"
+case "$cmd" in
+  clone)
+    target="${!#}"
+    mkdir -p "$target"
+    : > "$target/.mock-cloned"
+    exit 0 ;;
+  pull|fetch|checkout) exit 0 ;;
+  *)
+    if [ -x /usr/bin/git ]; then exec /usr/bin/git "$@"; fi
+    exit 0 ;;
+esac

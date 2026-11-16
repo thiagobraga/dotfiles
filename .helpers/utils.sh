@@ -1,4 +1,8 @@
 #!/bin/bash
+# shellcheck disable=SC2034,SC2120
+# SC2034: palette variables are defined here but consumed by scripts that
+#         source this file (and by name through eval in colors()).
+# SC2120: success() is called without arguments by most call sites by design.
 set -e
 
 # Reset
@@ -85,6 +89,7 @@ colors() {
   )
   for name in "${color_names[@]}"; do
     eval "color=\$$name"
+    # shellcheck disable=SC2154  # assigned via eval above
     printf "%-10b: %bColor Preview%b\n" "$name" "$color" "${NC}"
   done
 }
@@ -113,7 +118,7 @@ run() {
   local exit_code=0
   local use_head=false
 
-  if [[ "$1" == "-n1" ]]; then
+  if [[ "${1:-}" == "-n1" ]]; then
     use_head=true
     shift
   fi

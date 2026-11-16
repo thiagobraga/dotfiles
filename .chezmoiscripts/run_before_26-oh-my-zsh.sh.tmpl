@@ -1,6 +1,5 @@
+{{- if .isLinux -}}
 #!/bin/bash
-
-{{- if .isLinux }}
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 OHMYZSHPATH="${HOME}/.oh-my-zsh"
@@ -10,7 +9,7 @@ if [ ! -d "${OHMYZSHPATH}" ]; then
   wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh &>/dev/null \
     && sh install.sh --keep-zshrc --unattended &>/dev/null \
     && rm install.sh &>/dev/null \
-    && printf '%s\n' 'ZSH_THEME="agnoster" && source ${HOME}/.oh-my-zsh/oh-my-zsh.sh' > "${HOME}/.zshrc" &>/dev/null
+    && printf '%s\n' 'ZSH_THEME="agnoster" && source ${HOME}/.oh-my-zsh/oh-my-zsh.sh' > "${HOME}/.zshrc" 2>/dev/null
   success
 else
   info "Oh My Zsh is already installed. Updating..."

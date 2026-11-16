@@ -1,6 +1,5 @@
+{{- if .isLinux -}}
 #!/bin/bash
-
-{{- if .isLinux }}
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 

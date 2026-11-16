@@ -1,6 +1,5 @@
+{{- if and .isLinux .isFull -}}
 #!/bin/bash
-
-{{- if and .isLinux .isFull }}
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 info 'Docker installation and configuration'

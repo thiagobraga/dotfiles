@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Mock wget: log and emulate file creation.
+printf '%s %s\n' "wget" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+stdout_mode=0; out=""; prev=""; url=""
+for a in "$@"; do
+  case "$a" in
+    -qO-|-O-|-qO) stdout_mode=1 ;;
+  esac
+  [ "$prev" = "-O" ] && out="$a"
+  case "$a" in http://*|https://*) url="$a" ;; esac
+  prev="$a"
+done
+if [ "$stdout_mode" = 0 ]; then
+  if [ -n "$out" ]; then
+    mkdir -p "$(dirname -- "$out")" 2>/dev/null || true
+    : > "$out"
+  elif [ -n "$url" ]; then
+    base="${url%%\?*}"; base="${base##*/}"
+    [ -n "$base" ] && : > "$base"
+  fi
+fi
+exit 0

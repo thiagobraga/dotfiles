@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Mock tar: log, drain stdin (used as `curl ... | tar -xzf -`), succeed.
+printf '%s %s\n' "tar" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+cat >/dev/null || true
+exit 0

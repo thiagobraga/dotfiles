@@ -1,0 +1,6 @@
+# ShellCheck configuration for the dotfiles test suite.
+#
+# Rendered scripts reference .helpers/utils.sh through a templated absolute
+# path, so allow following sources and don't report unresolved dynamic paths.
+external-sources=true
+disable=SC1090,SC1091

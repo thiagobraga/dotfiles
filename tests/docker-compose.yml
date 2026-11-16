@@ -1,0 +1,33 @@
+name: dotfiles-tests
+
+# Test containers for the dotfiles repository.
+#
+# The repository is mounted read-only at /mnt/dotfiles-ro. Test suites copy it
+# to a writable source directory inside the container (see tests/lib/common.sh)
+# so that the repository on the host is never modified by a test run.
+#
+# Usage (from the repository root):
+#   docker compose -f tests/docker-compose.yml run --rm -T tester bash /mnt/dotfiles-ro/tests/lint/run.sh
+# or use the Makefile targets: make test, make lint, make test-linux, ...
+
+services:
+  tester:
+    build:
+      context: .
+      dockerfile: containers/tester/Dockerfile
+    user: tester
+    working_dir: /home/tester
+    volumes:
+      - ..:/mnt/dotfiles-ro:ro
+    tty: false
+    stdin_open: false
+
+  pwsh:
+    build:
+      context: .
+      dockerfile: containers/pwsh/Dockerfile
+    working_dir: /mnt/dotfiles-ro
+    volumes:
+      - ..:/mnt/dotfiles-ro:ro
+    tty: false
+    stdin_open: false

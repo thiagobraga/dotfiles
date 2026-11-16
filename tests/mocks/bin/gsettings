@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Mock gsettings: log; `list-schemas` prints the schemas probed by the scripts.
+printf '%s %s\n' "gsettings" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+case "$*" in
+  *list-schemas*)
+    cat <<'SCHEMAS'
+org.gnome.settings-daemon.plugins.power
+org.gnome.settings-daemon.plugins.sharing
+org.gnome.desktop.search-providers
+org.gnome.desktop.peripherals.touchpad
+org.gnome.desktop.accessibility
+SCHEMAS
+    ;;
+esac
+exit 0

@@ -1,14 +1,13 @@
+{{- if and .isLinux .isFull (not .isDisabled) -}}
 #!/bin/bash
-
-{{- if and .isLinux .isFull (not .isDisabled) }}
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 info "Self-hosting services (llama.cpp, paperless-ngx, glance)"
 SELF_HOSTED_DIR="${HOME}/projects/self-hosted"
-sudo chown ${USER}:${USER} "${SELF_HOSTED_DIR}" -R &>/dev/null
 mkdir -p "${SELF_HOSTED_DIR}/llama.cpp"
 mkdir -p "${SELF_HOSTED_DIR}/paperless-ngx"
 mkdir -p "${SELF_HOSTED_DIR}/glance"
+sudo chown ${USER}:${USER} "${SELF_HOSTED_DIR}" -R &>/dev/null
 
 info 'Install llama.cpp'
 ! docker image inspect ghcr.io/ggml-org/llama.cpp:server &>/dev/null \
@@ -19,26 +18,28 @@ docker pull ghcr.io/ggml-org/llama.cpp:server &>/dev/null
 success
 
 info 'Install Paperless-ngx'
-if [ ! -f "${SELF_HOSTED_DIR}/paperless-ngx" ]; then
+cd "${SELF_HOSTED_DIR}/paperless-ngx" || exit 1
+if [ ! -f "compose.yml" ]; then
   info "Downloading Paperless-ngx docker compose and env files..."
-  PAPERLESS_NGX_URL='https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/main/docker/compose/'
+  PAPERLESS_NGX_URL='https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/main/docker/compose'
   wget -q "${PAPERLESS_NGX_URL}/docker-compose.postgres.yml" -O "compose.yml" &>/dev/null
   wget -q "${PAPERLESS_NGX_URL}/.env" -O "docker-compose.env" &>/dev/null
 else
   info "Paperless-ngx already installed. Updating..."
 fi
-cd "${SELF_HOSTED_DIR}/paperless-ngx"
 docker compose pull &>/dev/null
 docker compose up -d &>/dev/null
 success
 
 info 'Install Glance'
-[ ! -f "${SELF_HOSTED_DIR}/glance" ] \
-  && info "Installing Glance..." \
-  || info "Glance already installed. Updating..."
-cd "${SELF_HOSTED_DIR}/glance"
-GLANCE_URL='https://github.com/glanceapp/docker-compose-template/archive/refs/heads/main.tar.gz'
-curl -sL "${GLANCE_URL}" | tar -xzf - --strip-components 2 &>/dev/null
+cd "${SELF_HOSTED_DIR}/glance" || exit 1
+if [ ! -f "docker-compose.yml" ]; then
+  info "Installing Glance..."
+  GLANCE_URL='https://github.com/glanceapp/docker-compose-template/archive/refs/heads/main.tar.gz'
+  curl -sL "${GLANCE_URL}" | tar -xzf - --strip-components 2 &>/dev/null
+else
+  info "Glance already installed. Updating..."
+fi
 docker compose up -d &>/dev/null
 success
 

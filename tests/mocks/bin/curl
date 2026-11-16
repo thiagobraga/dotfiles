@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Mock curl: log and succeed without output. Pipes like `curl ... | bash`
+# therefore execute an empty script, matching a successful install in tests.
+printf '%s %s\n' "curl" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+exit 0

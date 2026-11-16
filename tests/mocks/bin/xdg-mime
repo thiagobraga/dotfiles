@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Mock: log the invocation and succeed. See tests/mocks/README.md.
+printf '%s %s\n' "$(basename -- "$0")" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+exit 0

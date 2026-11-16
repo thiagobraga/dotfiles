@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Mock docker: log; pretend images are absent (so pull paths run), succeed otherwise.
+printf '%s %s\n' "docker" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+if [ "${1:-}" = "image" ] && [ "${2:-}" = "inspect" ]; then exit 1; fi
+exit 0

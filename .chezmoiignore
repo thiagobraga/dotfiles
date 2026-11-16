@@ -4,12 +4,12 @@ Documents/**
 .chezmoiscripts/*.ps1
 {{ end }}
 
-.oh-my-zsh/cache/**
 .editorconfig
 .gitattributes
+.oh-my-zsh/cache/**
 **/*.zwc
-CLAUDE.md
 AGENTS.md
+CLAUDE.md
 GEMINI.md
 Makefile
 README.md

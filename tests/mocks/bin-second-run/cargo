@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Mock cargo: present on the second apply (simulates rustup having run).
+printf '%s %s\n' "cargo" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+exit 0

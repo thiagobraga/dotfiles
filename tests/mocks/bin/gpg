@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Mock gpg: log, drain stdin (it is used in pipes), emulate `-o <file>`
+# (creates an empty output file), succeed.
+printf '%s %s\n' "gpg" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+out=""; prev=""
+for a in "$@"; do
+  if [ "$prev" = "-o" ] || [ "$prev" = "--output" ]; then out="$a"; fi
+  prev="$a"
+done
+cat >/dev/null || true
+if [ -n "$out" ]; then
+  mkdir -p "$(dirname -- "$out")" 2>/dev/null || true
+  : > "$out"
+fi
+exit 0

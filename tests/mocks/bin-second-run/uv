@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Mock uv: present on the second apply (simulates the installer having run).
+printf '%s %s\n' "uv" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+exit 0

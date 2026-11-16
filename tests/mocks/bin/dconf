@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Mock dconf: log, drain stdin, succeed.
+printf '%s %s\n' "dconf" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
+cat >/dev/null || true
+exit 0
