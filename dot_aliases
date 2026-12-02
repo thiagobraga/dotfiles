@@ -9,22 +9,14 @@
 # ------------------------------------------------------------------------------
 
 
-# VirtualBox
-# ------------------------------------------------------------
-alias vb='VBoxManage'
-
-
 # Shell
 # ------------------------------------------------------------
 alias ez='exec zsh'
-
-
-# Kill Apps
-# ------------------------------------------------------------
-alias kco='killall code'
-alias kcode='killall code'
-alias kch='killall chrome'
-alias kchrome='killall chrome'
+alias aliases='vi ~/.aliases'
+alias :q='exit'
+alias chx='chmod +x'
+alias wh='which'
+alias py='python3'
 
 
 # Command Overrides
@@ -38,23 +30,54 @@ alias vi='nvim'
 alias vim='nvim'
 alias syslog='sudo tail -f /var/log/syslog | tspin'
 alias sys='syslog'
-alias aliases='vi ~/.aliases'
-alias wh='which'
-alias deskflow='flatpak run org.deskflow.deskflow &'
 
+
+# Apps
+# ------------------------------------------------------------
+alias vb='VBoxManage'
+alias deskflow='flatpak run org.deskflow.deskflow &'
 alias ob='obsidian'
 alias obc='obsidian-cli'
+alias project-manager='vi ~/.config/Code/User/globalStorage/alefragnani.project-manager/projects.json'
+alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
 
-alias :q='exit'
-alias chx='chmod +x'
+alias kco='killall code'
+alias kcode='kco'
+alias kch='killall chrome'
+alias kchrome='kch'
+
+# Opens a 2x2 terminator layout with the main AI agents
+# - claude  - gemini
+# - codex   - opencode
+alias terminator-ai='nohup /p/linux/scripts/terminator-ai >/dev/null 2>&1 &'
+alias ta='terminator-ai'
+alias tai='terminator-ai'
+alias terminator-dev='PYTHONPATH=/p/forks/terminator /p/forks/terminator/terminator --no-dbus'
+
 
 # Network & Tor
 # ------------------------------------------------------------
 alias myip='curl -s icanhazip.com'
 alias torip='curl -s --socks5-hostname 127.0.0.1:9050 icanhazip.com'
-alias localip="hostname -I | awk '{print \$1}'"
+alias localip='hostname -I | cut -d" " -f1'
 alias tor-reload='sudo systemctl reload tor'
 alias torr='tor-reload'
+
+alias server='ssh server'
+alias srv='server'
+
+
+# Git
+# ------------------------------------------------------------
+
+# Stash, rebase onto origin/main, pop stash if clean
+glst() {
+  git stash push -u -m 'before git rebase' \
+    && git fetch origin \
+    && git rebase origin/main \
+    && git stash pop
+}
+
 
 # AI agents CLIs
 # ------------------------------------------------------------
@@ -73,8 +96,15 @@ alias clu='claude install'
 
 # Codex
 CODEX_MODEL='gpt-6-luna'
-alias co='CODEX_HOME="$HOME/.codex" codex --dangerously-bypass-approvals-and-sandbox -m "$CODEX_MODEL" -c model_reasoning_effort="low"'
-alias cot='CODEX_HOME="$HOME/.codex-thiagobragadev" codex --dangerously-bypass-approvals-and-sandbox -m "$CODEX_MODEL" -c model_reasoning_effort="low"'
+_codex() {
+  local home="$1"
+  shift
+  CODEX_HOME="$home" command codex \
+    --dangerously-bypass-approvals-and-sandbox \
+    -m "$CODEX_MODEL" -c model_reasoning_effort="low" "$@"
+}
+alias co='_codex "$HOME/.codex"'
+alias cot='_codex "$HOME/.codex-thiagobragadev"'
 alias cou='npm i -g @openai/codex'
 
 # OpenCode
@@ -113,35 +143,11 @@ odev() {
   )
 }
 
-alias server='ssh server'
-alias srv='server'
-
 # Run openclaw commands on server
 # Do a SSH to server and run openclaw commands there
-osrv() {
-  ssh server "openclaw $*"
-}
+osrv() { ssh server "openclaw $*"; }
+alias osrvu='osrv update'
 
-alias osrvu='osrv update' 
-
-# Stash, rebase onto origin/main, pop stash if clean
-glst() {
-  git stash push -u -m 'before git rebase' \
-    && git fetch origin \
-    && git rebase origin/main \
-    && git stash pop
-}
-
-# Opens a 2x2 terminator layout with the main AI agents
-# - claude  - gemini
-# - codex   - opencode
-alias terminator-ai='nohup /p/linux/scripts/terminator-ai >/dev/null 2>&1 &'
-alias ta='terminator-ai'
-alias tai='terminator-ai'
-alias terminator-dev='PYTHONPATH=/p/forks/terminator /p/forks/terminator/terminator --no-dbus'
-
-alias project-manager='vi ~/.config/Code/User/globalStorage/alefragnani.project-manager/projects.json'
-alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
 
 # Package Management
 # --------------------------------------------------------------
@@ -151,67 +157,61 @@ alias aptr='sudo apt remove -y'
 alias apt-get='sudo apt-get'
 alias dpkg='sudo dpkg'
 
-
-# Command Functions
-# ------------------------------------------------------------
-
 # Update and clean APT packages
-# Packages deferred due to phasing are installed manually, one by one
+# Packages still upgradable after the upgrade (phased or kept back) are
+# installed together, then one by one if that fails
 aptu() {
   sudo apt update \
     && sudo apt upgrade -V || return
 
-  local sim phased kept pkg
-  sim=$(LC_ALL=C apt-get -s upgrade 2>/dev/null)
-
-  phased=$(awk '/deferred due to phasing:/ {on=1; next} on && /^ / {print $1; next} on {exit}' <<<"$sim")
-  if [[ -n "$phased" ]]; then
-    echo "Installing phased packages manually..."
-    for pkg in ${(f)phased}; do
-      sudo apt install -y --only-upgrade "$pkg"
-    done
-  fi
-
-  # Kept-back packages (e.g. nvidia) have inter-dependencies: install together
-  kept=$(awk '/have been kept back:/ {on=1; next} on && /^ / {print $1; next} on {exit}' <<<"$sim")
-  if [[ -n "$kept" ]]; then
-    echo "Installing kept-back packages..."
-    sudo apt install -y --only-upgrade ${(f)kept}
+  local -a left
+  left=(${${(f)"$(apt list --upgradable 2>/dev/null)"}[2,-1]%%/*})
+  if (( $#left )); then
+    echo "Installing remaining packages: $left"
+    # Together first: kept-back packages (nvidia) depend on each other
+    sudo apt install -y --only-upgrade $left || {
+      local pkg
+      for pkg in $left; do
+        sudo apt install -y --only-upgrade "$pkg"
+      done
+    }
   fi
 
   sudo apt autoclean \
     && sudo apt autoremove -yV
 }
 
+
+# Command Functions
+# ------------------------------------------------------------
+
 # Zsh updates
 zsh_update() {
+  local custom="${HOME}/.oh-my-zsh/custom"
+  local repo
+
   echo "Updating Oh My Zsh..."
-  ${ZSH}/tools/upgrade.sh
+  "${ZSH}/tools/upgrade.sh"
 
-  echo "Updating Powerlevel10k theme..."
-  git -C "${HOME}/.oh-my-zsh/custom/themes/powerlevel10k" pull
-
-  echo "Updating zsh-autosuggestions..."
-  git -C "${HOME}/.oh-my-zsh/custom/plugins/zsh-autosuggestions" pull
-
-  echo "Updating zsh-syntax-highlighting..."
-  git -C "${HOME}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" pull
+  for repo in themes/powerlevel10k plugins/zsh-autosuggestions plugins/zsh-syntax-highlighting; do
+    echo "Updating ${repo:t}..."
+    git -C "${custom}/${repo}" pull
+  done
 }
 
 start_traefik() {
-  TRAEFIK_COMPOSE=/p/projects/proxy/compose.yml
-  docker compose -f ${TRAEFIK_COMPOSE} down --timeout=0
-  docker compose -f ${TRAEFIK_COMPOSE} up -d
+  local compose=/p/projects/proxy/compose.yml
+  docker compose -f "$compose" down --timeout=0
+  docker compose -f "$compose" up -d
   echo 'Traefik started'
 }
 
 # Kill process by port number
 kill_port() {
-  if command -v lsof &>/dev/null; then
-    lsof -i ":$1" -t | xargs kill -9 2>/dev/null && echo "Killed process on port $1" || echo "No process found on port $1"
+  if fuser -k -KILL "$1/tcp" &>/dev/null; then
+    echo "Killed process on port $1"
   else
-    local pid=$(ss -ltnp 2>/dev/null | grep ":$1" | awk '{print $NF}' | sed 's/.*\/\([0-9]*\)$/\1/')
-    kill -9 "$pid" 2>/dev/null && echo "Killed process on port $1" || echo "No process found on port $1"
+    echo "No process found on port $1"
   fi
 }
 
@@ -220,12 +220,9 @@ idea() {
   local vault_dir="/p/brain/thiago"
   local template="$vault_dir/_templates/idea.md"
   local ideas_dir="$vault_dir/3.resources/ideas"
-  local timestamp=$(date +"%Y-%m-%d-%H%M%S")
-  local filename="idea-$timestamp.md"
-  local filepath="$ideas_dir/$filename"
+  local filepath="$ideas_dir/idea-$(date +%Y-%m-%d-%H%M%S).md"
 
   mkdir -p "$ideas_dir"
-  sed "s/{{date}}/$(date +"%Y-%m-%d")/g" "$template" > "$filepath"
+  sed "s/{{date}}/$(date +%Y-%m-%d)/g" "$template" > "$filepath"
   open "obsidian://open?path=$filepath"
 }
-alias py='python3'
