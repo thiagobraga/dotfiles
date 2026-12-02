@@ -19,6 +19,14 @@ alias vb='VBoxManage'
 alias ez='exec zsh'
 
 
+# Kill Apps
+# ------------------------------------------------------------
+alias kco='killall code'
+alias kcode='killall code'
+alias kch='killall chrome'
+alias kchrome='killall chrome'
+
+
 # Command Overrides
 # ------------------------------------------------------------
 alias bat='batcat'
@@ -28,31 +36,160 @@ alias ls='eza --group --group-directories-first --icons'
 alias ping='ping -c 4'
 alias vi='nvim'
 alias vim='nvim'
+alias syslog='sudo tail -f /var/log/syslog | tspin'
+alias sys='syslog'
+alias aliases='vi ~/.aliases'
+alias wh='which'
+alias deskflow='flatpak run org.deskflow.deskflow &'
 
-# Amazon Q (Kiro CLI)
-alias kiro='kiro-cli'
-alias q='kiro-cli chat'
+alias ob='obsidian'
+alias obc='obsidian-cli'
 
+alias :q='exit'
+alias chx='chmod +x'
+
+# Network & Tor
+# ------------------------------------------------------------
+alias myip='curl -s icanhazip.com'
+alias torip='curl -s --socks5-hostname 127.0.0.1:9050 icanhazip.com'
+alias localip="hostname -I | awk '{print \$1}'"
+alias tor-reload='sudo systemctl reload tor'
+alias torr='tor-reload'
+
+# AI agents CLIs
+# ------------------------------------------------------------
+
+run_tab() {
+  local DISABLE_AUTO_TITLE="true"
+  local title="$1"
+  shift
+
+  printf '\033]0;%s\007' "$title"
+  "$title" "$@"
+}
+
+# Antigravity
+antigravity() { command agy "$@"; }
+alias ag='antigravity --dangerously-skip-permissions'
+alias agu='rm ~/.local/bin/agy; curl -fsSL https://antigravity.google/cli/install.sh | bash'
+
+# Claude
+alias cl='claude --allow-dangerously-skip-permissions --dangerously-skip-permissions --model sonnet'
+alias clc='cl -c'
+alias clp='cl -p'
+alias clr='cl -r'
+alias clu='claude install'
+
+# Codex
+CODEX_MODEL='gpt-6-luna'
+alias co='CODEX_HOME="$HOME/.codex" codex --dangerously-bypass-approvals-and-sandbox -m "$CODEX_MODEL" -c model_reasoning_effort="low"'
+alias cot='CODEX_HOME="$HOME/.codex-thiagobragadev" codex --dangerously-bypass-approvals-and-sandbox -m "$CODEX_MODEL" -c model_reasoning_effort="low"'
+alias cou='npm i -g @openai/codex'
+
+# OpenCode
+alias oc='opencode --auto'
+alias oc-i='curl -fsSL https://opencode.ai/v2/install | bash'
+alias ocu='opencode upgrade'
+
+# Copilot
+alias cop='copilot --yolo --model auto'
+alias copc='cop --continue'
+alias copr='cop -r'
+
+# Kiro
+kiro() { command kiro-cli "$@"; }
+alias q='kiro chat -a'
+
+# OpenClaw
+# My current installation is a node for my old desktop server running OpenClaw
+alias o='openclaw'
+alias otui='openclaw tui'
+alias og='openclaw gateway'
+alias ogr='openclaw gateway restart'
+
+# Run openclaw commands on local fork
+# Without messing around with workspaces or openclaw.json
+# It uses a dist folder as OpenClaw home.
+odev() {
+  local OPENCLAW_DEV='/p/forks/openclaw'
+  local PNPM="${HOME}/.npm-global/bin/pnpm"
+  (
+    cd "$OPENCLAW_DEV" &&
+    OPENCLAW_HOME="${OPENCLAW_DEV}/dist" \
+      OPENCLAW_CONFIG_PATH="${OPENCLAW_DEV}/dist/.openclaw/openclaw.json" \
+      OPENCLAW_STATE_DIR="${OPENCLAW_DEV}/dist/.openclaw" \
+      "$PNPM" openclaw "$@"
+  )
+}
+
+alias server='ssh server'
+alias srv='server'
+
+# Run openclaw commands on server
+# Do a SSH to server and run openclaw commands there
+osrv() {
+  ssh server "openclaw $*"
+}
+
+alias osrvu='osrv update' 
+
+# Stash, rebase onto origin/main, pop stash if clean
+glst() {
+  git stash push -u -m 'before git rebase' \
+    && git fetch origin \
+    && git rebase origin/main \
+    && git stash pop
+}
+
+# Opens a 2x2 terminator layout with the main AI agents
+# - claude  - gemini
+# - codex   - opencode
+alias terminator-ai='nohup /p/linux/scripts/terminator-ai >/dev/null 2>&1 &'
+alias ta='terminator-ai'
+alias tai='terminator-ai'
+alias terminator-dev='PYTHONPATH=/p/forks/terminator /p/forks/terminator/terminator --no-dbus'
+
+alias project-manager='vi ~/.config/Code/User/globalStorage/alefragnani.project-manager/projects.json'
+alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
 
 # Package Management
 # --------------------------------------------------------------
 alias apt='sudo apt'
-alias apt-get='sudo apt-get'
-alias dpkg='sudo dpkg'
-
 alias apty='sudo apt install -y'
 alias aptr='sudo apt remove -y'
+alias apt-get='sudo apt-get'
+alias dpkg='sudo dpkg'
 
 
 # Command Functions
 # ------------------------------------------------------------
 
 # Update and clean APT packages
+# Packages deferred due to phasing are installed manually, one by one
 aptu() {
-  sudo apt update
-  sudo apt upgrade -V
-  sudo apt autoclean
-  sudo apt autoremove -yV
+  sudo apt update \
+    && sudo apt upgrade -V || return
+
+  local sim phased kept pkg
+  sim=$(LC_ALL=C apt-get -s upgrade 2>/dev/null)
+
+  phased=$(awk '/deferred due to phasing:/ {on=1; next} on && /^ / {print $1; next} on {exit}' <<<"$sim")
+  if [[ -n "$phased" ]]; then
+    echo "Installing phased packages manually..."
+    for pkg in ${(f)phased}; do
+      sudo apt install -y --only-upgrade "$pkg"
+    done
+  fi
+
+  # Kept-back packages (e.g. nvidia) have inter-dependencies: install together
+  kept=$(awk '/have been kept back:/ {on=1; next} on && /^ / {print $1; next} on {exit}' <<<"$sim")
+  if [[ -n "$kept" ]]; then
+    echo "Installing kept-back packages..."
+    sudo apt install -y --only-upgrade ${(f)kept}
+  fi
+
+  sudo apt autoclean \
+    && sudo apt autoremove -yV
 }
 
 # Zsh updates
@@ -69,3 +206,35 @@ zsh_update() {
   echo "Updating zsh-syntax-highlighting..."
   git -C "${HOME}/.oh-my-zsh/custom/plugins/zsh-syntax-highlighting" pull
 }
+
+start_traefik() {
+  TRAEFIK_COMPOSE=/p/projects/proxy/compose.yml
+  docker compose -f ${TRAEFIK_COMPOSE} down --timeout=0
+  docker compose -f ${TRAEFIK_COMPOSE} up -d
+  echo 'Traefik started'
+}
+
+# Kill process by port number
+kill_port() {
+  if command -v lsof &>/dev/null; then
+    lsof -i ":$1" -t | xargs kill -9 2>/dev/null && echo "Killed process on port $1" || echo "No process found on port $1"
+  else
+    local pid=$(ss -ltnp 2>/dev/null | grep ":$1" | awk '{print $NF}' | sed 's/.*\/\([0-9]*\)$/\1/')
+    kill -9 "$pid" 2>/dev/null && echo "Killed process on port $1" || echo "No process found on port $1"
+  fi
+}
+
+# Idea capture command
+idea() {
+  local vault_dir="/p/brain/thiago"
+  local template="$vault_dir/_templates/idea.md"
+  local ideas_dir="$vault_dir/3.resources/ideas"
+  local timestamp=$(date +"%Y-%m-%d-%H%M%S")
+  local filename="idea-$timestamp.md"
+  local filepath="$ideas_dir/$filename"
+
+  mkdir -p "$ideas_dir"
+  sed "s/{{date}}/$(date +"%Y-%m-%d")/g" "$template" > "$filepath"
+  open "obsidian://open?path=$filepath"
+}
+alias py='python3'
