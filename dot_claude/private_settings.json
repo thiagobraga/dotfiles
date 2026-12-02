@@ -1,7 +1,8 @@
 {
+  "syncClaudeAiPlugins": false,
   "env": {
+    "BROWSER": "/home/thiago/.local/bin/open-url",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
-    "CLAUDE_CODE_SCROLL_SPEED": "3",
     "FFMPEG_CPU_PRIORITY": "18",
     "WHISPER_CPU_PRIORITY": "18"
   },
@@ -21,34 +22,14 @@
       "/home/thiago"
     ]
   },
-  "model": "haiku",
+  "model": "sonnet",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "\"/usr/local/bin/node\" \"/home/thiago/.claude/hooks/caveman-activate.js\"",
-            "timeout": 5,
-            "statusMessage": "Loading caveman mode..."
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "\"/home/thiago/.claude/hooks/context-mode-cache-heal.mjs\""
-          }
-        ]
-      },
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash '/home/thiago/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
           }
         ]
       },
@@ -63,14 +44,13 @@
         ]
       }
     ],
-    "UserPromptSubmit": [
+    "PreToolUse": [
       {
+        "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "\"/usr/local/bin/node\" \"/home/thiago/.claude/hooks/caveman-mode-tracker.js\"",
-            "timeout": 5,
-            "statusMessage": "Tracking caveman mode..."
+            "command": "rtk hook claude"
           }
         ]
       }
@@ -83,22 +63,27 @@
   "enabledPlugins": {
     "andrej-karpathy-skills@karpathy-skills": true,
     "caveman@caveman": true,
-    "chrome-devtools-mcp@chrome-devtools-plugins": true,
+    "chrome-devtools-mcp@chrome-devtools-plugins": false,
     "claude-mem@thedotmack": true,
     "context-mode@context-mode": true,
-    "playwright@claude-plugins-official": true,
-    "remember@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "context7@claude-plugins-official": false,
+    "remember@claude-plugins-official": false,
+    "superpowers@claude-plugins-official": false,
     "frontend-design@claude-plugins-official": false,
     "github@synced": false,
-    "i-have-adhd@i-have-adhd": false,
-    "impeccable@impeccable": false,
-    "nopus@nopus": false,
+    "impeccable@impeccable": true,
     "rust-analyzer-lsp@claude-plugins-official": false,
-    "taste-skill@taste-skill": false,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
-    "watch@claude-video": false
+    "taste-skill@taste-skill": true,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
+    "watch@claude-video": false,
+    "cc-plugin-telemetry@builtin": false,
+    "code-simplifier@anthropic-plugin-directory": false,
+    "claude-md-management@anthropic-plugin-directory": false,
+    "lot-map@lot-map": false,
+    "cc-plugin-easel@builtin": false,
+    "cc-plugin-plugin-authoring@builtin": false,
+    "cc-plugin-privacy@builtin": false,
+    "cc-plugin-agents-md@builtin": false,
+    "cc-plugin-diff@builtin": false
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -149,30 +134,37 @@
         "repo": "nextlevelbuilder/ui-ux-pro-max-skill"
       }
     },
-    "i-have-adhd": {
+    "lot-map": {
       "source": {
         "source": "github",
-        "repo": "ayghri/i-have-adhd"
+        "repo": "alexeyw/lot-map"
       }
+    }
+  },
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium"
     },
-    "nopus": {
-      "source": {
-        "source": "github",
-        "repo": "Vistyy/nopus"
-      }
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    },
+    "claude-haiku-5-5": {
+      "effortLevel": "low"
     }
   },
   "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
+  "tui": "fullscreen",
   "voice": {
-    "enabled": true,
+    "enabled": false,
     "mode": "hold"
   },
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
   "verbose": false,
   "autoCompactEnabled": true,
+  "switchModelsOnFlag": false,
   "terminalProgressBarEnabled": false,
   "inputNeededNotifEnabled": true,
-  "voiceEnabled": true
+  "voiceEnabled": false
 }

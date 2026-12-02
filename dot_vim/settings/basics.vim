@@ -6,7 +6,7 @@ set ai
 set autochdir
 set autoread
 set backspace=indent,eol,start
-set clipboard+=unnamedplus
+" set clipboard+=unnamedplus
 set cmdheight=1
 set complete-=i
 set cwh=20
@@ -18,16 +18,13 @@ set foldlevel=4
 set hi=1000
 set ic
 set incsearch
+set nohlsearch
 set laststatus=2
 set lcs=eol:~,tab:>-,trail:-
 set linebreak
 set mouse=a
 set nobackup
 set nocompatible
-
-" Disable automatic code folding
-set nofoldenable
-
 set nomore
 set noswapfile
 set nowrap

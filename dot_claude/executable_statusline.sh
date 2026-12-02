@@ -5,11 +5,11 @@
 # Claude Code pipes a JSON document to stdin on every refresh; this script
 # turns it into a two-part display:
 #
-#   Opus 5.5 ● high · ✍️ 12% · scripts (main*)         <- header
-#                                                      <- blank line
+#   Opus 5.5 ● high · ctx 12% · scripts (main*)       <- header
+#                                                     <- blank line
 #   current ●●●○○○○○○○  32% ⟳ 14:20                   <- 5h rate limit
 #   weekly  ●○○○○○○○○○  10% ⟳ 05/11 20:02             <- 7d rate limit
-#   extra   ●○○○○○○○○○ $1.20/$50.00 ⟳ dec 1           <- extra usage
+#   extra   ●○○○○○○○○○  $1.20/$50.00 ⟳ dec 1          <- extra usage
 #
 # Header:
 #   model + effort level · context window used
@@ -446,12 +446,16 @@ render_effort() {
 
 # render_header
 # --------------------------------------------------------------
-# "Opus 5.5 ● high · ✍️ 12% · scripts (main*)"
+# "Opus 5.5 ● high · ctx 12% · scripts (main*)"
 render_header() {
-  local header
+  local header account
+
+  account=$(jq -r '.oauthAccount.emailAddress // empty' \
+    "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.claude.json" 2>/dev/null)
 
   header="${blue}$(escape_text "$model_name")${reset} $(render_effort)"
-  header+="${sep}✍️ $(color_for_pct "$pct_used")${pct_used}%${reset}"
+  [[ -n $account ]] && header+=" ${dim}$(escape_text "$account")${reset}"
+  header+="${sep}${dim}ctx${reset} $(color_for_pct "$pct_used")${pct_used}%${reset}"
   header+="${sep}${cyan}$(escape_text "$dirname")${reset}"
 
   [[ -n $git_branch ]] &&

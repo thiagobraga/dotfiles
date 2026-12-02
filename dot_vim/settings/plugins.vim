@@ -1,6 +1,6 @@
 " Plugins
 " ===============================================
-" TODO:  Document all the plugins used
+" TODO: Document all the plugins used
 
 if empty(glob('~/.vim/autoload/plug.vim'))
   silent !curl -sfLo ~/.vim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
@@ -32,5 +32,5 @@ call plug#end()
 let g:ctrlp_custom_ignore = 'node_modules\|DS_Store\|git'
 let mapleader = ","
 
-source ~/.vim/plugins/airline.vim
-source ~/.vim/plugins/nerdtree.vim
+" source ~/.vim/plugins/airline.vim
+" source ~/.vim/plugins/nerdtree.vim

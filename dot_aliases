@@ -59,15 +59,6 @@ alias torr='tor-reload'
 # AI agents CLIs
 # ------------------------------------------------------------
 
-run_tab() {
-  local DISABLE_AUTO_TITLE="true"
-  local title="$1"
-  shift
-
-  printf '\033]0;%s\007' "$title"
-  "$title" "$@"
-}
-
 # Antigravity
 antigravity() { command agy "$@"; }
 alias ag='antigravity --dangerously-skip-permissions'
