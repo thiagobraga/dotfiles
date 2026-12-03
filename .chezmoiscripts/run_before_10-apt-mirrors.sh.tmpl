@@ -3,17 +3,18 @@
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 
-info "Setting up brazilian apt mirrors for Ubuntu..."
+codename="$(ubuntu_codename)"
+info "Setting up brazilian apt mirrors for Ubuntu ${codename}..."
 sudo tee /etc/apt/sources.list.d/ubuntu.sources &>/dev/null << EOF
 Types: deb
 URIs: http://br.archive.ubuntu.com/ubuntu
-Suites: noble noble-updates noble-backports
+Suites: ${codename} ${codename}-updates ${codename}-backports
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 Types: deb
 URIs: http://br.archive.ubuntu.com/ubuntu
-Suites: noble-security
+Suites: ${codename}-security
 Components: main universe restricted multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 EOF

@@ -15,7 +15,7 @@ private copy, so tests can never modify your checkout.
 | `make lint`              | shellcheck (severity=warning) over all rendered + static shell scripts    | fast |
 | `make unit`              | bats tests for `.helpers/utils.sh`                                        | fast |
 | `make test-linux`        | Mocked end-to-end: init → plan → apply → idempotency, 5 environments      | ~3-6 min |
-| `make test-linux-full`   | **Opt-in**: real `apt`/network bootstrap on a clean Ubuntu 24.04 (root)   | ~3-8 min, network |
+| `make test-linux-full`   | **Opt-in**: real `apt`/network bootstrap on a clean Ubuntu (container)     | ~3-8 min, network |
 | `make test-windows-fast` | PSScriptAnalyzer + Pester for the Windows scripts (Linux pwsh container)  | fast |
 | `make windows-vm-up`     | One-time local Windows 11 VM ([details](windows/README.md))               | one-time, heavy |
 
@@ -42,7 +42,7 @@ docker compose -f tests/docker-compose.yml run --rm -T tester \
    (`info`/`success`/`warning`/`error`/`status`/`run`, including heredoc and
    `-n1` modes and exit-code propagation).
 4. **integration** (`tests/integration/run.sh <mode>`) — the core Linux test.
-   As user `tester` on Ubuntu 24.04, per environment:
+   As user `tester` on the Ubuntu 24.04 test image, per environment:
    - copies the repo to a writable source dir
    - `chezmoi init`: asserts detected `isLinux/isUbuntu/isDesktop/isServer/isFull/isDisabled` (desktop is simulated with fake `gnome-shell` binaries on PATH)
    - `chezmoi apply --dry-run -v`: asserts exactly which setup scripts enter

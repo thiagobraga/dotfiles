@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Full bootstrap test: runs the real base scripts with real apt and network
-# access on a clean Ubuntu 24.04 container, as root.
+# access on a clean Ubuntu container, as root.
 #
 # Opt-in: `make test-linux-full`
 #
@@ -48,6 +48,9 @@ run_ok "bat installed" command -v batcat
 run_ok "eza installed" command -v eza
 run_ok "fzf installed" command -v fzf
 assert_grep 'br.archive.ubuntu.com' /etc/apt/sources.list.d/ubuntu.sources "brazilian apt mirrors configured"
+CODENAME="$(. /etc/os-release && printf '%s' "${UBUNTU_CODENAME:-$VERSION_CODENAME}")"
+assert_grep "^Suites: ${CODENAME} ${CODENAME}-updates ${CODENAME}-backports$" /etc/apt/sources.list.d/ubuntu.sources "apt suites use ${CODENAME}"
+assert_grep "^Suites: ${CODENAME}-security$" /etc/apt/sources.list.d/ubuntu.sources "apt security suite uses ${CODENAME}"
 assert_grep 'en_US.UTF-8' /etc/default/locale "locale configured"
 run_ok "en_US.UTF-8 locale generated" bash -c "locale -a | grep -qi 'en_US.utf8'"
 assert_grep 'NOPASSWD' /etc/sudoers.d/root "passwordless sudo entry written"

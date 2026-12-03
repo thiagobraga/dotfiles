@@ -73,6 +73,30 @@ setup() {
   [[ "$output" == *done* ]]
 }
 
+@test "ubuntu_codename reads UBUNTU_CODENAME for 24.04" {
+  run bash -c "source '$UTILS'; ubuntu_codename '$FIXTURES/os-release-noble'"
+  [ "$status" -eq 0 ]
+  [ "$output" = "noble" ]
+}
+
+@test "ubuntu_codename reads UBUNTU_CODENAME for 26.04" {
+  run bash -c "source '$UTILS'; ubuntu_codename '$FIXTURES/os-release-resolute'"
+  [ "$status" -eq 0 ]
+  [ "$output" = "resolute" ]
+}
+
+@test "ubuntu_codename falls back to VERSION_CODENAME" {
+  run bash -c "source '$UTILS'; ubuntu_codename '$FIXTURES/os-release-version-only'"
+  [ "$status" -eq 0 ]
+  [ "$output" = "noble" ]
+}
+
+@test "ubuntu_codename fails when os-release has no codename" {
+  run bash -c "source '$UTILS'; ubuntu_codename '/nonexistent/os-release'"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"error:"* ]]
+}
+
 @test "colors lists the palette" {
   run bash -c "source '$UTILS'; colors"
   [ "$status" -eq 0 ]

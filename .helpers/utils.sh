@@ -106,6 +106,28 @@ success() { printf "${GREEN}done${NC}%s\n" "${1:+ ${1}}"; }
 warning() { printf "${YELLOW}warning:${NC} %s\n" "${1:-}"; }
 error()   { printf "${RED}error:${NC} %s\n" "${1:-}"; }
 
+# Print the Ubuntu codename (e.g. noble, resolute) from os-release.
+# The optional argument defaults to /etc/os-release and exists for tests.
+ubuntu_codename() {
+  local os_release="${1:-/etc/os-release}"
+  local codename=""
+
+  if [ -r "$os_release" ]; then
+    codename="$(
+      # shellcheck disable=SC1090  # path comes from a parameter
+      . "$os_release"
+      printf '%s' "${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
+    )"
+  fi
+
+  if [ -z "$codename" ]; then
+    error "cannot determine the Ubuntu codename from $os_release" >&2
+    return 1
+  fi
+
+  printf '%s\n' "$codename"
+}
+
 # Returns a colored string based on boolean input
 status() {
   [[ "${1}" == "true" ]] \

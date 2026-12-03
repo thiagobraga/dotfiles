@@ -163,7 +163,6 @@ section "deployed files"
 assert_file "$HOME/.zshrc"
 assert_file "$HOME/.p10k.zsh"
 assert_file "$HOME/.aliases"
-assert_file "$HOME/.AGENTS.md"
 assert_file "$HOME/.claude/CLAUDE.md"
 run_ok "~/.claude/AGENTS.md symlinks to CLAUDE.md" bash -c '[ "$(readlink "$HOME/.claude/AGENTS.md")" = CLAUDE.md ]'
 run_ok "~/.claude/GEMINI.md symlinks to CLAUDE.md" bash -c '[ "$(readlink "$HOME/.claude/GEMINI.md")" = CLAUDE.md ]'
@@ -204,6 +203,9 @@ assert_grep 'en_US.UTF-8' /etc/default/locale "locale written to /etc/default/lo
 run_ok "en_US.UTF-8 locale generated" bash -c "locale -a | grep -qi 'en_US.utf8'"
 assert_eq "$(getent passwd tester | cut -d: -f7)" "/usr/bin/zsh" "default shell is zsh"
 assert_grep 'br.archive.ubuntu.com' /etc/apt/sources.list.d/ubuntu.sources "brazilian apt mirrors configured"
+CODENAME="$(. /etc/os-release && printf '%s' "${UBUNTU_CODENAME:-$VERSION_CODENAME}")"
+assert_grep "^Suites: ${CODENAME} ${CODENAME}-updates ${CODENAME}-backports$" /etc/apt/sources.list.d/ubuntu.sources "apt suites use ${CODENAME}"
+assert_grep "^Suites: ${CODENAME}-security$" /etc/apt/sources.list.d/ubuntu.sources "apt security suite uses ${CODENAME}"
 
 section "script behavior (mock call log)"
 assert_grep '^apt-get update' "$MOCK_LOG" "apt-get update ran"

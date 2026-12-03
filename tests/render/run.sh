@@ -48,7 +48,7 @@ renders_nonempty() {
   local cell="$1" key="$2"
   case "$key" in
     # No template guard: rendered everywhere, including the windows cell.
-    run_before_00-chezmoi-env.sh|dot_AGENTS.md|dot_claude/CLAUDE.md|dot_zshrc|Documents/PowerShell/Microsoft.PowerShell_profile.ps1)
+    run_before_00-chezmoi-env.sh|dot_claude/CLAUDE.md|dot_zshrc|Documents/PowerShell/Microsoft.PowerShell_profile.ps1)
       return 0 ;;
     # {{ if .isLinux }}
     run_before_01-sudoers.sh|run_before_05-locale.sh|run_before_15-apt-update.sh|run_before_25-chsh-zsh.sh|run_before_26-oh-my-zsh.sh|run_before_27-oh-my-zsh-plugins.sh|run_before_28-oh-my-zsh-themes.sh)

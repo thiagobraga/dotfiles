@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a [chezmoi](https://www.chezmoi.io/)-managed dotfiles repository for Ubuntu (Noble 24.04), supporting both native Linux and WSL environments. It automates the setup of a full development workstation including shell configuration, runtime management, Docker containers, and self-hosted services. Every change is validated by a Docker-based test suite (`tests/`, see "Testing & TDD" below).
+This is a [chezmoi](https://www.chezmoi.io/)-managed dotfiles repository for Ubuntu 24.04 (Noble) and 26.04 (Resolute), supporting both native Linux and WSL environments. It automates the setup of a full development workstation including shell configuration, runtime management, Docker containers, and self-hosted services. Every change is validated by a Docker-based test suite (`tests/`, see "Testing & TDD" below).
 
 ## Testing & TDD (mandatory)
 
@@ -159,7 +159,6 @@ Template files should use the configured variables:
 
 - `dot_zshrc.tmpl` - Shell config with conditional loading (NVM, Bun, Pyenv only if `isFull`)
 - `dot_aliases` - Shell aliases (batcat for cat, eza for ls, apt shortcuts)
-- `dot_AGENTS.md.tmpl` - Instructions for AI agents working in this repo
 - `private_dot_config/` - Application configs (bat, nvim, terminator)
 
 - `dot_claude/` - Claude Code config installed to `~/.claude/`: `settings.json`, `executable_statusline.sh`, and `CLAUDE.md.tmpl` (the **global** instructions, rendered per machine)

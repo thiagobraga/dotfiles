@@ -4,7 +4,6 @@
     ".chezmoiignore": "toml",
     "*.sh.tmpl": "shellscript",
     "*.ps1.tmpl": "powershell",
-    "dot_AGENTS.md.tmpl": "markdown",
     "dot_aliases": "shellscript",
     "dot_editorconfig": "ini",
     "dot_gitconfig": "ini",
