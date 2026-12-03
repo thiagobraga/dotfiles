@@ -114,7 +114,7 @@ fi
 plan_has()   { if grep -q "a/.chezmoiscripts/$1" "$PLAN"; then pass "plan runs $1"; else fail "plan is missing $1"; fi; }
 plan_lacks() { if grep -q "a/.chezmoiscripts/$1" "$PLAN"; then fail "plan unexpectedly runs $1"; else pass "plan skips $1"; fi; }
 
-ALWAYS_SCRIPTS=(00-chezmoi-env.sh 01-sudoers.sh 05-locale.sh 15-apt-update.sh 25-chsh-zsh.sh 26-oh-my-zsh.sh 27-oh-my-zsh-plugins.sh 28-oh-my-zsh-themes.sh 99-start-zsh.sh)
+ALWAYS_SCRIPTS=(00-chezmoi-env.sh 01-sudoers.sh 05-locale.sh 15-apt-update.sh 25-chsh-zsh.sh 26-oh-my-zsh.sh 27-oh-my-zsh-plugins.sh 28-oh-my-zsh-themes.sh 98-chezmoi-dir.sh 99-start-zsh.sh)
 UBUNTU_SCRIPTS=(10-apt-mirrors.sh 20-apt-install.sh)
 FULL_SCRIPTS=(30-nvm.sh 33-npm-packages.sh 40-rust.sh 41-rust-crates.sh 45-python.sh 55-docker.sh)
 GATED_SCRIPTS=(50-ai-related.sh 60-self-hosting.sh)
@@ -191,6 +191,7 @@ assert_file "$HOME/.config/bat/config"
 assert_file "$HOME/.config/nvim/init.vim"
 assert_file "$HOME/.config/terminator/config"
 assert_mode "$HOME/.config" 700
+assert_mode "$HOME/.config/chezmoi" 700
 assert_mode "$HOME/.config/bat/config" 644
 assert_no_dir "$HOME/Documents"
 assert_no_dir "$HOME/AppData"
@@ -216,6 +217,7 @@ assert_grep "^Suites: ${CODENAME}-security$" /etc/apt/sources.list.d/ubuntu.sour
 section "script behavior (mock call log)"
 assert_grep '^apt-get update' "$MOCK_LOG" "apt-get update ran"
 assert_grep '^apt-get install .*neovim' "$MOCK_LOG" "essential packages installed"
+assert_grep 'Upgrading installed apt packages \(0 B/12\.8 MB\)' "$MOCK_DIR/apply-1.log" "apt upgrade size keeps units"
 assert_grep '^wget .*ohmyzsh/master/tools/install\.sh' "$MOCK_LOG" "oh-my-zsh installer downloaded"
 assert_grep '^git clone https://github\.com/zsh-users/zsh-syntax-highlighting' "$MOCK_LOG" "zsh plugins cloned"
 assert_grep '^git clone https://github\.com/romkatv/powerlevel10k' "$MOCK_LOG" "powerlevel10k cloned"

@@ -11,7 +11,7 @@ info "Reconfiguring dpkg..."
 sudo dpkg --configure -a &>/dev/null
 success
 
-upgrade_size=$(sudo apt-get upgrade --assume-no 2>/dev/null | awk '/^Need to get/ {print $4, $5}')
+upgrade_size=$(sudo apt-get upgrade --assume-no 2>/dev/null | awk '/^Need to get/ {sub(/^Need to get /, ""); sub(/ of archives\.$/, ""); print; exit}')
 [ -n "$upgrade_size" ] \
   && info "Upgrading installed apt packages (${upgrade_size})..." \
   || info "Upgrading installed apt packages..."

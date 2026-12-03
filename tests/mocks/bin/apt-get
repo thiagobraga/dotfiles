@@ -3,6 +3,6 @@
 # run_before_15-apt-update.sh.tmpl parses with awk for `--assume-no`.
 printf '%s %s\n' "apt-get" "$*" >> "${MOCK_LOG:-/tmp/mock-fallback.log}"
 case " $* " in
-  *" --assume-no "*) printf 'Need to get 1,234 MB of archives.\n' ;;
+  *" --assume-no "*) printf 'Need to get 0 B/12.8 MB of archives.\n' ;;
 esac
 exit 0

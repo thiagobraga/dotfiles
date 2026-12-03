@@ -3,14 +3,14 @@
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 OHMYZSHPATH="${HOME}/.oh-my-zsh"
-installer="$(mktemp)"
-custom_backup=""
 
 if [ -d "${OHMYZSHPATH}/.git" ]; then
   info "Oh My Zsh is already installed. Updating..."
   git -C "${OHMYZSHPATH}" pull &>/dev/null
 else
   info "Installing Oh My Zsh..."
+  installer="$(mktemp)"
+  custom_backup=""
 
   if [ -d "${OHMYZSHPATH}" ]; then
     warning "Replacing incomplete Oh My Zsh installation..."
