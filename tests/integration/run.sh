@@ -150,6 +150,10 @@ if grep -q 'a/Documents/' "$PLAN"; then fail "Documents must not deploy on linux
 if grep -qE 'a/(tests|Makefile) ' "$PLAN"; then fail "repo/tooling files must not deploy"; else pass "tests/Makefile not deployed"; fi
 
 # --- apply (mocked) ---------------------------------------------------------
+# A leftover ~/.oh-my-zsh without .git must trigger a reinstall, not git pull.
+mkdir -p "$HOME/.oh-my-zsh/custom/plugins/keep-me"
+printf 'keep\n' > "$HOME/.oh-my-zsh/custom/plugins/keep-me/marker"
+
 section "apply #1 (mocked external tools)"
 if timeout 600 "${CZM[@]}" apply --no-pager --no-tty </dev/null >"$MOCK_DIR/apply-1.log" 2>&1; then
   pass "apply #1 exit 0"
@@ -158,6 +162,8 @@ else
   tail -40 "$MOCK_DIR/apply-1.log"
 fi
 assert_no_grep 'command not found' "$MOCK_DIR/apply-1.log" "no missing commands in apply #1"
+assert_file "$HOME/.oh-my-zsh/custom/plugins/keep-me/marker"
+assert_no_grep '^git -C .*oh-my-zsh pull' "$MOCK_LOG" "broken oh-my-zsh reinstalled instead of pulled"
 
 section "deployed files"
 assert_file "$HOME/.zshrc"
@@ -257,6 +263,8 @@ fi
 # --- idempotency ------------------------------------------------------------
 section "apply #2 (idempotency, update branches)"
 export PATH="$SRC/tests/mocks/bin-second-run:$PATH"   # cargo + uv now "present"
+# Simulate a valid oh-my-zsh checkout so apply #2 uses the update branch.
+mkdir -p "$HOME/.oh-my-zsh/.git"
 if timeout 600 "${CZM[@]}" apply --no-pager --no-tty </dev/null >"$MOCK_DIR/apply-2.log" 2>&1; then
   pass "apply #2 exit 0"
 else
@@ -264,6 +272,7 @@ else
   tail -40 "$MOCK_DIR/apply-2.log"
 fi
 assert_no_grep 'command not found' "$MOCK_DIR/apply-2.log" "no missing commands in apply #2"
+assert_grep '^git -C .*oh-my-zsh pull' "$MOCK_LOG" "oh-my-zsh update branch ran (run 2)"
 
 if [ "$FULL" = true ]; then
   assert_grep '^apt-get install .*libasound2-dev' "$MOCK_LOG" "rust crates deps installed with cargo (run 2)"

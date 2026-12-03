@@ -3,18 +3,34 @@
 
 source '{{ .chezmoi.sourceDir }}/.helpers/utils.sh'
 OHMYZSHPATH="${HOME}/.oh-my-zsh"
+installer="$(mktemp)"
+custom_backup=""
 
-if [ ! -d "${OHMYZSHPATH}" ]; then
-  info "Installing Oh My Zsh..."
-  wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh &>/dev/null \
-    && sh install.sh --keep-zshrc --unattended &>/dev/null \
-    && rm install.sh &>/dev/null \
-    && printf '%s\n' 'ZSH_THEME="agnoster" && source ${HOME}/.oh-my-zsh/oh-my-zsh.sh' > "${HOME}/.zshrc" 2>/dev/null
-  success
-else
+if [ -d "${OHMYZSHPATH}/.git" ]; then
   info "Oh My Zsh is already installed. Updating..."
-  git -C ${OHMYZSHPATH} pull &>/dev/null
-  success
+  git -C "${OHMYZSHPATH}" pull &>/dev/null
+else
+  info "Installing Oh My Zsh..."
+
+  if [ -d "${OHMYZSHPATH}" ]; then
+    warning "Replacing incomplete Oh My Zsh installation..."
+    if [ -d "${OHMYZSHPATH}/custom" ]; then
+      custom_backup="$(mktemp -d)"
+      cp -a "${OHMYZSHPATH}/custom/." "${custom_backup}/"
+    fi
+    rm -rf "${OHMYZSHPATH}"
+  fi
+
+  wget -q -O "${installer}" https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh
+  sh "${installer}" --keep-zshrc --unattended &>/dev/null
+  rm -f "${installer}"
+
+  if [ -n "${custom_backup}" ]; then
+    mkdir -p "${OHMYZSHPATH}/custom"
+    cp -a "${custom_backup}/." "${OHMYZSHPATH}/custom/"
+    rm -rf "${custom_backup}"
+  fi
 fi
+success
 
 {{- end }}
