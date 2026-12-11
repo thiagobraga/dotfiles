@@ -22,7 +22,7 @@
       "/home/thiago"
     ]
   },
-  "model": "sonnet",
+  "model": "haiku",
   "hooks": {
     "SessionStart": [
       {
@@ -36,8 +36,8 @@
       {
         "hooks": [
           {
-            "type": "prompt",
-            "prompt": "Activate the Karpathy Guidelines skill to enable Andrej Karpathy's best practices and principles for this session.",
+            "type": "command",
+            "command": "echo 'Activate the andrej-karpathy-skills:karpathy-guidelines skill for this session.'",
             "timeout": 10,
             "statusMessage": "Activating Karpathy Guidelines..."
           }
@@ -83,7 +83,8 @@
     "cc-plugin-plugin-authoring@builtin": false,
     "cc-plugin-privacy@builtin": false,
     "cc-plugin-agents-md@builtin": false,
-    "cc-plugin-diff@builtin": false
+    "cc-plugin-diff@builtin": false,
+    "pstack@cursor-plugins": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -138,6 +139,12 @@
       "source": {
         "source": "github",
         "repo": "alexeyw/lot-map"
+      }
+    },
+    "cursor-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "cursor/plugins"
       }
     }
   },

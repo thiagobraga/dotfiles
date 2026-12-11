@@ -11,12 +11,12 @@
 
 # Shell
 # ------------------------------------------------------------
-alias ez='exec zsh'
-alias aliases='vi ~/.aliases'
 alias :q='exit'
+alias aliases='vi ~/.aliases'
 alias chx='chmod +x'
-alias wh='which'
+alias ez='exec zsh'
 alias py='python3'
+alias wh='which'
 
 
 # Command Overrides
@@ -26,26 +26,21 @@ alias cat='batcat'
 alias l='eza -lha --group --group-directories-first --icons'
 alias ls='eza --group --group-directories-first --icons'
 alias ping='ping -c 4'
+alias sys='syslog'
+alias syslog='sudo tail -f /var/log/syslog | tspin'
 alias vi='nvim'
 alias vim='nvim'
-alias syslog='sudo tail -f /var/log/syslog | tspin'
-alias sys='syslog'
 
 
 # Apps
 # ------------------------------------------------------------
-alias vb='VBoxManage'
-alias deskflow='flatpak run org.deskflow.deskflow &'
+alias kch='killall chrome'
+alias kchrome='kch'
+alias kco='killall code'
+alias kcode='kco'
 alias ob='obsidian'
 alias obc='obsidian-cli'
 alias project-manager='vi ~/.config/Code/User/globalStorage/alefragnani.project-manager/projects.json'
-alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
-
-alias kco='killall code'
-alias kcode='kco'
-alias kch='killall chrome'
-alias kchrome='kch'
-
 # Opens a 2x2 terminator layout with the main AI agents
 # - claude  - gemini
 # - codex   - opencode
@@ -53,18 +48,19 @@ alias terminator-ai='nohup /p/linux/scripts/terminator-ai >/dev/null 2>&1 &'
 alias ta='terminator-ai'
 alias tai='terminator-ai'
 alias terminator-dev='PYTHONPATH=/p/forks/terminator /p/forks/terminator/terminator --no-dbus'
+alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
+alias vb='VBoxManage'
 
 
 # Network & Tor
 # ------------------------------------------------------------
-alias myip='curl -s icanhazip.com'
-alias torip='curl -s --socks5-hostname 127.0.0.1:9050 icanhazip.com'
 alias localip='hostname -I | cut -d" " -f1'
-alias tor-reload='sudo systemctl reload tor'
-alias torr='tor-reload'
-
+alias myip='curl -s icanhazip.com'
 alias server='ssh server'
 alias srv='server'
+alias tor-reload='sudo systemctl reload tor'
+alias torip='curl -s --socks5-hostname 127.0.0.1:9050 icanhazip.com'
+alias torr='tor-reload'
 
 
 # Git
@@ -83,12 +79,19 @@ glst() {
 # ------------------------------------------------------------
 
 # Antigravity
-antigravity() { command agy "$@"; }
-alias ag='antigravity --dangerously-skip-permissions'
+antigravity() { agy "$@"; }
+agy-aletheia() { AGY_GEMINI_DIR="$HOME/.gemini-aletheia" agy "$@"; }
+alias ag='agy --dangerously-skip-permissions'
+alias aga='agy-aletheia --dangerously-skip-permissions --model gemini-4-hydrogen'
+alias agc='ag -c'
+alias agp='ag -p'
+alias agr='ag -r'
 alias agu='rm ~/.local/bin/agy; curl -fsSL https://antigravity.google/cli/install.sh | bash'
 
 # Claude
 alias cl='claude --allow-dangerously-skip-permissions --dangerously-skip-permissions --model sonnet'
+# cl with aletheia config (direnv env from aletheia), run in the current folder
+cla() { ( source /p/projects/aletheia/.envrc && cl "$@" ); }
 alias clc='cl -c'
 alias clp='cl -p'
 alias clr='cl -r'
@@ -96,21 +99,18 @@ alias clu='claude install'
 
 # Codex
 CODEX_MODEL='gpt-6-luna'
+
 _codex() {
   local home="$1"
   shift
   CODEX_HOME="$home" command codex \
     --dangerously-bypass-approvals-and-sandbox \
-    -m "$CODEX_MODEL" -c model_reasoning_effort="low" "$@"
+    -m "$CODEX_MODEL" "$@"
 }
+
 alias co='_codex "$HOME/.codex"'
 alias cot='_codex "$HOME/.codex-thiagobragadev"'
 alias cou='npm i -g @openai/codex'
-
-# OpenCode
-alias oc='opencode --auto'
-alias oc-i='curl -fsSL https://opencode.ai/v2/install | bash'
-alias ocu='opencode upgrade'
 
 # Copilot
 alias cop='copilot --yolo --model auto'
@@ -124,9 +124,6 @@ alias q='kiro chat -a'
 # OpenClaw
 # My current installation is a node for my old desktop server running OpenClaw
 alias o='openclaw'
-alias otui='openclaw tui'
-alias og='openclaw gateway'
-alias ogr='openclaw gateway restart'
 
 # Run openclaw commands on local fork
 # Without messing around with workspaces or openclaw.json
@@ -143,26 +140,33 @@ odev() {
   )
 }
 
+alias og='openclaw gateway'
+alias ogr='openclaw gateway restart'
+
 # Run openclaw commands on server
 # Do a SSH to server and run openclaw commands there
 osrv() { ssh server "openclaw $*"; }
+
 alias osrvu='osrv update'
+alias otui='openclaw tui'
+
+# OpenCode
+alias oc='opencode --auto'
+alias oc-i='curl -fsSL https://opencode.ai/v2/install | bash'
+alias ocu='opencode upgrade'
 
 
 # Package Management
 # --------------------------------------------------------------
 alias apt='sudo apt'
-alias apty='sudo apt install -y'
-alias aptr='sudo apt remove -y'
 alias apt-get='sudo apt-get'
-alias dpkg='sudo dpkg'
+alias aptr='sudo apt remove -y'
 
 # Update and clean APT packages
 # Packages still upgradable after the upgrade (phased or kept back) are
 # installed together, then one by one if that fails
 aptu() {
-  sudo apt update \
-    && sudo apt upgrade -V || return
+  sudo apt update && sudo apt upgrade -V || return
 
   local -a left
   left=(${${(f)"$(apt list --upgradable 2>/dev/null)"}[2,-1]%%/*})
@@ -177,13 +181,44 @@ aptu() {
     }
   fi
 
-  sudo apt autoclean \
-    && sudo apt autoremove -yV
+  sudo apt autoclean
+  sudo apt autoremove -yV
 }
+
+alias apty='sudo apt install -y'
+alias dpkg='sudo dpkg'
 
 
 # Command Functions
 # ------------------------------------------------------------
+
+# Idea capture command
+idea() {
+  local vault_dir="/p/brain/thiago"
+  local template="$vault_dir/_templates/idea.md"
+  local ideas_dir="$vault_dir/3.resources/ideas"
+  local filepath="$ideas_dir/idea-$(date +%Y-%m-%d-%H%M%S).md"
+
+  mkdir -p "$ideas_dir"
+  sed "s/{{date}}/$(date +%Y-%m-%d)/g" "$template" > "$filepath"
+  open "obsidian://open?path=$filepath"
+}
+
+# Kill process by port number
+kill_port() {
+  if fuser -k -KILL "$1/tcp" &>/dev/null; then
+    echo "Killed process on port $1"
+  else
+    echo "No process found on port $1"
+  fi
+}
+
+start_traefik() {
+  local compose=/p/projects/proxy/compose.yml
+  docker compose -f "$compose" down --timeout=0
+  docker compose -f "$compose" up -d
+  echo 'Traefik started'
+}
 
 # Zsh updates
 zsh_update() {
@@ -197,32 +232,4 @@ zsh_update() {
     echo "Updating ${repo:t}..."
     git -C "${custom}/${repo}" pull
   done
-}
-
-start_traefik() {
-  local compose=/p/projects/proxy/compose.yml
-  docker compose -f "$compose" down --timeout=0
-  docker compose -f "$compose" up -d
-  echo 'Traefik started'
-}
-
-# Kill process by port number
-kill_port() {
-  if fuser -k -KILL "$1/tcp" &>/dev/null; then
-    echo "Killed process on port $1"
-  else
-    echo "No process found on port $1"
-  fi
-}
-
-# Idea capture command
-idea() {
-  local vault_dir="/p/brain/thiago"
-  local template="$vault_dir/_templates/idea.md"
-  local ideas_dir="$vault_dir/3.resources/ideas"
-  local filepath="$ideas_dir/idea-$(date +%Y-%m-%d-%H%M%S).md"
-
-  mkdir -p "$ideas_dir"
-  sed "s/{{date}}/$(date +%Y-%m-%d)/g" "$template" > "$filepath"
-  open "obsidian://open?path=$filepath"
 }

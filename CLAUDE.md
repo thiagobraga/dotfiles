@@ -161,7 +161,8 @@ Template files should use the configured variables:
 - `dot_aliases` - Shell aliases (batcat for cat, eza for ls, apt shortcuts)
 - `private_dot_config/` - Application configs (bat, nvim, terminator)
 
-- `dot_claude/` - Claude Code config installed to `~/.claude/`: `settings.json`, `executable_statusline.sh`, and `CLAUDE.md.tmpl` (the **global** instructions, rendered per machine)
+- `dot_claude/` - Claude Code config installed to `~/.claude/`: `settings.json`, `executable_statusline.sh` (wrapper: ai-usage-bar quota snapshot, then vendored coralline in `coralline/`, config `coralline.conf`, theme nord; old renderer kept as `executable_statusline-legacy.sh`), and `CLAUDE.md.tmpl` (the **global** instructions, rendered per machine)
+- `dot_antigravity/executable_statusline.sh` - agy statusline, a wrapper that sets `CORALLINE_AGY=1` and runs the same vendored coralline (old renderer: `executable_statusline-legacy.sh`). Both agy accounts point their `statusLine` at `~/.antigravity/statusline.sh`
   - `symlink_AGENTS.md` / `symlink_GEMINI.md` create `~/.claude/AGENTS.md` and `GEMINI.md` as symlinks to `CLAUDE.md`
 
 ### CLAUDE.md files: project vs. global
