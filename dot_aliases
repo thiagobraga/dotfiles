@@ -59,6 +59,7 @@ alias tn='tmux new -A -s'      # attach to the named session or create it: tn al
 alias tl='tmux ls'
 alias ta='tmux attach -t'
 alias tk='tmux kill-session -t'
+alias tks='tmux kill-server'    # closes ALL sessions
 
 
 # Processes
