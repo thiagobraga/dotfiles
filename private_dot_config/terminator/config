@@ -8,8 +8,8 @@
   case_sensitive = False
 [keybindings]
   new_tab = <Control>t
-  split_horiz = <Control>d
-  split_vert = <Control><Shift>d
+  split_horiz = None
+  split_vert = None
   close_term = <Control>w
   copy = <Control>c
   paste = <Control>v
