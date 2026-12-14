@@ -22,7 +22,7 @@
       "/home/thiago"
     ]
   },
-  "model": "haiku",
+  "model": "sonnet",
   "hooks": {
     "SessionStart": [
       {
@@ -77,14 +77,15 @@
     "watch@claude-video": false,
     "cc-plugin-telemetry@builtin": false,
     "code-simplifier@anthropic-plugin-directory": false,
-    "claude-md-management@anthropic-plugin-directory": false,
+    "claude-md-management@anthropic-plugin-directory": true,
     "lot-map@lot-map": false,
     "cc-plugin-easel@builtin": false,
     "cc-plugin-plugin-authoring@builtin": false,
     "cc-plugin-privacy@builtin": false,
     "cc-plugin-agents-md@builtin": false,
     "cc-plugin-diff@builtin": false,
-    "pstack@cursor-plugins": true
+    "pstack@cursor-plugins": true,
+    "learning-output-style@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -146,8 +147,15 @@
         "source": "github",
         "repo": "cursor/plugins"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/anthropics/claude-plugins-official.git"
+      }
     }
   },
+  "spinnerTipsEnabled": false,
   "modelSettings": {
     "claude-sonnet-5-5": {
       "effortLevel": "medium"
@@ -167,7 +175,7 @@
     "mode": "hold"
   },
   "skipDangerousModePermissionPrompt": true,
-  "theme": "dark",
+  "theme": "custom:nord",
   "verbose": false,
   "autoCompactEnabled": true,
   "switchModelsOnFlag": false,

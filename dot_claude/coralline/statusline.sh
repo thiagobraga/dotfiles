@@ -47,10 +47,18 @@ VL_WRAP_MARGIN=4                # auto only — keep this many columns free on t
 VL_SEGMENTS="dir git model ctx limit5h limit7d cost clock"
 VL_SEGMENTS2=""                 # fixed only — optional second line
 VL_SEGMENTS3=""                 # fixed only — optional third line
+VL_SEGMENTS4=""                 # fixed only — optional fourth line (local patch)
+VL_PLAIN4=0                     # 1 = fourth line drawn as colored text, no chip (local patch)
 VL_HEAD_SEGMENTS=""             # either layout — segments drawn on a line of their own
                                 # above the rest (e.g. "relay"); not counted in
                                 # VL_MAX_LINES, and skipped when all of them hide
 VL_BAR_WIDTH=5
+VL_BAR_AUTO=1                   # 1 = widen bars with the terminal (COLUMNS): VL_BAR_WIDTH below
+                                # VL_BAR_COLS_MID, VL_BAR_W_MID from MID, VL_BAR_W_MAX from MAX (local patch)
+VL_BAR_COLS_MID=77
+VL_BAR_COLS_MAX=85
+VL_BAR_W_MID=7
+VL_BAR_W_MAX=10
 VL_BAR_FILL="▰"
 VL_BAR_EMPTY="▱"
 # Segment glyphs. These four are plain Unicode, not Nerd Font PUA icons, so a
@@ -356,8 +364,35 @@ bg() {
 }
 
 # ── Helpers (all return via a global, never via $() ) ─────────────────────────
+# Terminal width → _DCOLS (cached, 0 = unknown). COLUMNS is unset when the host
+# (agy) runs us without a controlling tty: walk up the parents to the first one
+# with a tty on stdin/stdout/stderr and ask that tty for its size (local patch).
+_DCOLS=""
+detect_cols() {
+  [ -n "$_DCOLS" ] && return 0
+  local c="${COLUMNS:-}" p=$$ t fd i
+  case "$c" in (*[!0-9]*) c="" ;; esac
+  if [ -z "$c" ] || [ "$c" = 0 ]; then
+    c=""
+    for i in 1 2 3 4 5 6 7 8; do
+      for fd in 0 1 2; do
+        t=$(readlink "/proc/$p/fd/$fd" 2>/dev/null)
+        case "$t" in (/dev/pts/*|/dev/tty*) c=$(stty -F "$t" size 2>/dev/null) && c="${c#* }" || c=""; [ -n "$c" ] && break 2 ;; esac
+      done
+      p=$(awk -F') ' '{split($2,a," "); print a[2]}' "/proc/$p/stat" 2>/dev/null)
+      case "$p" in (''|*[!0-9]*|0|1) break ;; esac
+    done
+  fi
+  case "$c" in (''|*[!0-9]*) c=0 ;; esac
+  _DCOLS="$c"
+}
 make_bar() {  # → _BAR ; $1=pct $2=width
-  local pct="${1:-0}" width="${2:-$VL_BAR_WIDTH}" i filled
+  local pct="${1:-0}" width="${2:-$VL_BAR_WIDTH}" i filled cols=0
+  if [ -z "$2" ] && [ "$VL_BAR_AUTO" = "1" ]; then
+    detect_cols; cols="$_DCOLS"
+    if   [ "$cols" -ge "$VL_BAR_COLS_MAX" ]; then width=$VL_BAR_W_MAX
+    elif [ "$cols" -ge "$VL_BAR_COLS_MID" ]; then width=$VL_BAR_W_MID; fi
+  fi
   _BAR=""
   [ "$pct" -lt 0 ] 2>/dev/null && pct=0
   filled=$(( (pct * width + 50) / 100 ))
@@ -1771,14 +1806,14 @@ seg_model() {  # active Claude model (or model-relay's active non-Claude model w
       (pinned:*|failover:*)
         trunc "$relay" "$VL_NAME_MAX"
         fg "$VL_FG_TEXT"
-        push "$VL_BG_MODEL" "${BOLD}${_FG} ◆ ${_TR} ${NORM}"
+        push "$VL_BG_MODEL" "${BOLD}${_FG} ${VL_MODEL_GLYPH:-◆} ${_TR} ${NORM}"
         return 0
         ;;
     esac
   fi
   [ -n "$model" ] || return 0
   fg "$VL_FG_TEXT"
-  push "$VL_BG_MODEL" "${BOLD}${_FG} ◆ ${model#Claude } ${NORM}"
+  push "$VL_BG_MODEL" "${BOLD}${_FG} ${VL_MODEL_GLYPH:-◆} ${model#Claude } ${NORM}"
 }
 
 seg_ctx() {  # context-window gauge with input/output/cache token counts
@@ -2022,8 +2057,15 @@ limit_pill() {  # $1=label $2=pct $3=resets_at $4=bg $5=canonical pct_milli(opti
   make_bar "$v"; pct_fg "$v"
   fg "$_PFG"; fgc="$_FG"
   fmt_countdown "$3"
-  if [ -n "$_CD" ]; then fg "$VL_FG_DIM"; rst="${_FG}${VL_RESET_GLYPH:-↺}${_CD}"; fi
-  push "$4" "${fgc} $1 ${_BAR} ${v}% ${rst} "
+  local pct; printf -v pct '%3s' "${v}%"   # right-aligned, so the gauge keeps its width
+  if [ -n "$_CD" ]; then printf -v _CD '%-5s' "$_CD"; fg "$VL_FG_DIM"; rst="${_FG}${VL_RESET_GLYPH:-↺}${_CD}"; fi
+  if [ -n "${VL_BG_RESET:-}" ] && [ -n "$rst" ]; then
+    # Reset countdown in its own chip, shaded apart from the gauge.
+    push "$4" "${fgc} $1 ${_BAR} ${pct} "
+    push "$VL_BG_RESET" " ${rst} "
+  else
+    push "$4" "${fgc} $1 ${_BAR} ${pct} ${rst} "
+  fi
 }
 # With VL_LIMIT_SYNC, render the once-per-render canonical state result.
 # A synced window is only "valid" while its reset is still ahead — that holds for
@@ -2599,7 +2641,10 @@ render_range() {  # → _ROW ; assemble segments $1..$2 (inclusive) as one row
     out+="${_BG}${SEG_TXT[$i]}"
     if [ "$i" -lt "$2" ]; then
       bg "${SEG_BGS[$((i+1))]}"; fg "${SEG_BGS[$i]}"
-      out+="${_BG}${_FG}${VL_SEP}"
+      # coralline.conf may define sep_for ROW INDEX to pick a glyph per join.
+      _SEPG="$VL_SEP"
+      declare -F sep_for >/dev/null && sep_for "${_ROW_NO:-0}" "$i"
+      out+="${_BG}${_FG}${_SEPG}"
     fi
   done
   fg "${SEG_BGS[$2]}"
@@ -2614,14 +2659,7 @@ print_range() {  # render segments $1..$2 (inclusive) as one row
 
 # Terminal width for auto layout; 0 = unknown (then stay on one line).
 term_cols() {  # → _COLS
-  local c=""
-  if [ -n "$COLUMNS" ]; then
-    c="$COLUMNS"
-  else
-    c=$(stty size 2>/dev/null </dev/tty) && c="${c#* }" || c=""
-  fi
-  case "$c" in (''|*[!0-9]*) c=0 ;; esac
-  _COLS="$c"
+  detect_cols; _COLS="$_DCOLS"
 }
 
 # ── Subagent panel mode ──────────────────────────────────────────────────────
@@ -2815,7 +2853,7 @@ words_of() {  # $1=segment lists → _SW: the names, single-spaced, with a space
   [ "$nog" = 0 ] || set +f
   _SW=" $* "
 }
-words_of "$VL_HEAD_SEGMENTS $VL_SEGMENTS $VL_SEGMENTS2 $VL_SEGMENTS3"; _SEG_ROWS="$_SW"
+words_of "$VL_HEAD_SEGMENTS $VL_SEGMENTS $VL_SEGMENTS2 $VL_SEGMENTS3 $VL_SEGMENTS4"; _SEG_ROWS="$_SW"
 # What the bar draws (seg_relay's duplicate check): auto draws only VL_SEGMENTS
 # below the head line; emit_float sets its own list while it builds.
 _SEG_DRAWN="$_SEG_ROWS"
@@ -2949,10 +2987,19 @@ if [ "$VL_LAYOUT" = "auto" ]; then
   done
   print_range "$start" $((total - 1))
 else
-  for list in "$VL_SEGMENTS" "$VL_SEGMENTS2" "$VL_SEGMENTS3"; do
+  _ROW_NO=0
+  for list in "$VL_SEGMENTS" "$VL_SEGMENTS2" "$VL_SEGMENTS3" "$VL_SEGMENTS4"; do
+    _ROW_NO=$((_ROW_NO + 1))
     [ -n "$list" ] || continue
     build_segments "$list"
-    [ "${#SEG_BGS[@]}" -gt 0 ] && print_range 0 $(( ${#SEG_BGS[@]} - 1 ))
+    [ "${#SEG_BGS[@]}" -gt 0 ] || continue
+    if [ "$VL_PLAIN4" = 1 ] && [ "$list" = "$VL_SEGMENTS4" ]; then
+      _style4="$VL_STYLE"; VL_STYLE=lean
+      print_range 0 $(( ${#SEG_BGS[@]} - 1 ))
+      VL_STYLE="$_style4"
+    else
+      print_range 0 $(( ${#SEG_BGS[@]} - 1 ))
+    fi
   done
 fi
 exit 0

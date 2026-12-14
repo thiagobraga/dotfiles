@@ -45,6 +45,7 @@ setopt HIST_IGNORE_DUPS        # Do not record a command if it is identical to t
 setopt HIST_IGNORE_SPACE       # Commands starting with a space are not stored in history
 setopt HIST_SAVE_NO_DUPS       # Remove duplicate commands when writing history to file
 setopt NONOMATCH               # Keep glob patterns literal if they match no files
+setopt IGNORE_EOF              # Ctrl+D does not close the shell (use exit)
 unsetopt HIST_BEEP             # Disable beep when history search fails
 
 

@@ -45,11 +45,25 @@ alias project-manager='vi ~/.config/Code/User/globalStorage/alefragnani.project-
 # - claude  - gemini
 # - codex   - opencode
 alias terminator-ai='nohup /p/linux/scripts/terminator-ai >/dev/null 2>&1 &'
-alias ta='terminator-ai'
+# alias ta='terminator-ai'
 alias tai='terminator-ai'
 alias terminator-dev='PYTHONPATH=/p/forks/terminator /p/forks/terminator/terminator --no-dbus'
-alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
+# alias tk='PATH=/p/projects/tasksmd/bin:$PATH tk'
 alias vb='VBoxManage'
+
+
+# Tmux
+# ------------------------------------------------------------
+alias t='tmux'
+alias tn='tmux new -A -s'      # attach to the named session or create it: tn aletheia
+alias tl='tmux ls'
+alias ta='tmux attach -t'
+alias tk='tmux kill-session -t'
+
+
+# Processes
+# ------------------------------------------------------------
+alias kl='killall'
 
 
 # Network & Tor
