@@ -1,0 +1,16 @@
+# Layout 2x2 com os agentes de IA, equivalente ao layout ai-2x2 do terminator.
+# Uso: tmuxp load ai-2x2   (ou: tmuxp load -y ai-2x2)
+session_name: ai
+start_directory: /p/projects
+windows:
+  - window_name: agents
+    layout: tiled
+    panes:
+      - shell_command:
+          - PATH="$HOME/.local/bin:$PATH" claude --allow-dangerously-skip-permissions --dangerously-skip-permissions --model haiku
+      - shell_command:
+          - PATH="$HOME/.local/bin:$PATH" agy --dangerously-skip-permissions
+      - shell_command:
+          - PATH="$HOME/.npm-global/bin:$PATH" codex --dangerously-bypass-approvals-and-sandbox --model gpt-5.4-mini
+      - shell_command:
+          - PATH="$HOME/.opencode/bin:$PATH" opencode --model opencode/opencode/deepseek-v4-flash-free
