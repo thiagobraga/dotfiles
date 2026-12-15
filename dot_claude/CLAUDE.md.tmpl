@@ -1,29 +1,65 @@
 # Global Claude Instructions
 
-These instructions apply across all projects and conversations.
+These instructions apply across all projects and conversations. Claude Code reads this file directly; Codex and Gemini read it through symlinks.
 
-## Research Before Editing
+Pasted screenshots live in `/home/thiago/Pictures/Screenshots/`; check the newest file there instead of /tmp or clipboard paths.
 
-Before editing any file, read it first. Before modifying a function, grep for all callers. Research before editing. Minimum 4 reads per edit session.
+## Rules
 
-## Git Commit Shortcuts
+- **Read before editing.** Read a file before editing it. Before changing a function or signature, inspect exact definitions, trace dataflows and grep for all callers. Keep searches and log output narrow.
+- **Keep responses short** unless more detail is requested: one sentence or a short list saying what was done and anything needed to use it. When finishing a task, 1-2 sentences, with no file-by-file breakdowns, line-count lists or repeated status recaps. Use `/caveman ultra` when available.
+- **No em dashes, no AI slop** in any output (code, comments, docs, commits, chat). Use `-`. No pleasantries, flattery, repetition, recaps, filler, emojis or unsolicited next steps.
+- **Keep hand-written files under 420 lines**, aim for about 300. Check line counts of touched files before and after editing. Above 300, split into focused modules before adding code. Generated files, snapshots and migrations are exempt and never hand-edited.
+- **First principles.** Understand the root requirement; state assumptions and ask when ambiguous. Choose the simplest working solution, no premature abstraction.
+- **Surgical changes.** Change only what the task needs. Mention unrelated problems instead of fixing them.
+- **Protect credentials and user data** by keeping secrets in environment variables, storing passwords as Argon2id hashes and random tokens as SHA-256 hashes, never secrets in plain text in the database, logs, exports, or client application state. Treat API tokens, session cookies, and OAuth tokens as sensitive revocable credentials.
+- **Ask before assuming the environment.** If the user names a target system (e.g., "in kali", "on windows", "in docker") that differs from the current environment, ask before proceeding. Offer a simple choice: run locally, target remote, or provide commands only.
 
-When the user types these aliases, respond with the corresponding git action:
+## Git
 
-- `gcm`, `gcms`, `gcmsg`, or `gc` → Write a commit message with changes. Make many small commits per file or feature, following Conventional Commits.
-- `gcmp`, `gcmsgp`, or `gcm e p` → Commit and push
-- `gp` → Push
-{{ if and .isLinux .isFull }}
-## New Project Trigger ("novo projeto")
+- **Only your own work.** Stage by explicit path, never `git add -A`, `git add .` or `git commit -a`. Ignore every other change in the working tree, including changes already there when you started: do not list, warn about or explain skipping them. Include other files only when the user says explicitly to commit or push the whole working tree, files you did not change included. If you must commit a file that already had changes you did not make, ask first.
+- Conventional Commits: `type(scope): summary`, lowercase imperative, many small commits per file or logical change. Branches `type/slug` (e.g. `feat/dev-sidebar-badge`), same convention for PR titles.
+- Worktrees go in `<project>/.worktrees/<slug>`.
+- Every commit body ends with the trailer for the model that wrote it, on the last line:
+  - Claude Code: `Co-Authored-By: Claude <model> <noreply@anthropic.com>`
+  - Codex: `Co-Authored-By: Codex <model and effort> <codex@openai.com>`
+  - Gemini: `Co-Authored-By: Gemini <model> <noreply@google.com>`
+  - GitHub Copilot CLI: `Co-Authored-By: Copilot <model and effort> <copilot@github.com>`
+  - OpenCode: `Co-Authored-By: OpenCode <model and effort> <noreply@opencode.ai>`
+  - Antigravity: `Co-Authored-By: Antigravity <model and effort> <noreply@antigravity.ai>`
+- Shortcuts. They always mean the work of the current task, never the rest of the working tree:
+  - `gcm`, `gcms`, `gcmsg`, `gc` or `commit`: commit the changes.
+  - `gcmp`, `gcmsgp`, `gcm e p`, `gcp` or `commit and push`: commit and push.
+  - `gp`: push.
 
-When the user says "novo projeto", "criar novo projeto", "nova ideia", "novo app" or "nova ideia de desenvolvimento", base the scaffold on the EasySocial template (`/p/projects/easy-social/CLAUDE.md`: git com conventional commits por etapa, CLAUDE.md + symlinks AGENTS.md/GEMINI.md, docker .docker/ + compose.yml com traefik https, react + tailwind + PWA offline, API rust (axum) ou python (FastAPI), desktop Tauri 2 glassmorphism, upload xml drag&drop entre services). Ask first: "Você quer criar um novo projeto contendo:" listando os bullets do template; o usuário confirma, customiza ou cancela. Se pedir por etapas, ofereça as opções de cada estágio via AskUserQuestion.
-{{ end }}
-Example commit format:
+Example commit:
+
 ```
 fix: correct gsettings enum case
 
 - Change dock-position from "bottom" to "BOTTOM"
 - Add schema existence checks
 
-Co-Authored-By: Claude <noreply@anthropic.com>
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 ```
+{{ if and .isLinux .isFull }}
+## New project triggers ("novo projeto")
+
+When the user says "novo projeto", "criar novo projeto", "nova ideia", "novo app" or "nova ideia de desenvolvimento", treat it as a project scaffold request based on the EasySocial bootstrap template (`/p/projects/easy-social`). Before creating anything, ask:
+
+> "Você quer criar um novo projeto contendo:"
+> - repositorio `<nome>` com git init e checkpoint por etapa (conventional commits)
+> - `CLAUDE.md` + symlinks `AGENTS.md` e `GEMINI.md`
+> - Docker: `.docker/<servico>/Dockerfile` por servico + `compose.yml`, traefik labels para `https://<nome>` (rede externa `proxy`)
+> - Frontend react: vite + tailwind + PWA com offline support
+> - API rust (axum) ou python (FastAPI), a escolher
+> - Desktop rust: Tauri 2 com janelas transparentes/glassmorphism
+> - Upload de arquivos com drag&drop + file picker (validacao no frontend e no backend)
+
+The user confirms, customizes items, or cancels. If the user wants to proceed step by step, use the AskUserQuestion tool to offer options for each stage of development instead of building everything at once. Relist the bullets from the confirmed answer, not from memory.
+{{ end }}
+@RTK.md
+
+# graphify
+- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
