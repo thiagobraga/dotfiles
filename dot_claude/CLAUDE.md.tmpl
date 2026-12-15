@@ -13,7 +13,6 @@ Pasted screenshots live in `/home/thiago/Pictures/Screenshots/`; check the newes
 - **First principles.** Understand the root requirement; state assumptions and ask when ambiguous. Choose the simplest working solution, no premature abstraction.
 - **Surgical changes.** Change only what the task needs. Mention unrelated problems instead of fixing them.
 - **Protect credentials and user data** by keeping secrets in environment variables, storing passwords as Argon2id hashes and random tokens as SHA-256 hashes, never secrets in plain text in the database, logs, exports, or client application state. Treat API tokens, session cookies, and OAuth tokens as sensitive revocable credentials.
-- **Ask before assuming the environment.** If the user names a target system (e.g., "in kali", "on windows", "in docker") that differs from the current environment, ask before proceeding. Offer a simple choice: run locally, target remote, or provide commands only.
 - **Dev leftovers are disposable.** When asked to clean up the local environment, remove unused containers, volumes, networks, images, worktrees and branches of the project without asking. Decide by evidence (project name prefix, nothing references it, age) and report what was removed. Ask only about production or remote resources, anything running, unpushed commits, or resources outside the project's stack.
 
 ## Git
